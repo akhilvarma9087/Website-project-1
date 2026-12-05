@@ -19,6 +19,31 @@
     });
   }
 
+  // ---------- nav stays pinned at the top while scrolling ----------
+  if (nav) {
+    const spacer = document.createElement('div');
+    spacer.className = 'nav-spacer';
+    spacer.setAttribute('aria-hidden', 'true');
+    nav.after(spacer);
+    let stuck = false;
+    const sync = () => {
+      const anchor = stuck ? spacer : nav;
+      const should = anchor.getBoundingClientRect().top < 12;
+      if (should !== stuck) {
+        if (should) spacer.style.setProperty('--nav-h', nav.offsetHeight + 'px');
+        stuck = should;
+        nav.classList.toggle('is-stuck', should);
+      }
+      document.documentElement.style.scrollPaddingTop = (nav.offsetHeight + 24) + 'px';
+    };
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', () => {
+      if (stuck) spacer.style.setProperty('--nav-h', nav.offsetHeight + 'px');
+      sync();
+    });
+    sync();
+  }
+
   // ---------- hero photo carousel (manual only, no autoplay) ----------
   const slides = [...document.querySelectorAll('.hero__slide')];
   let current = 0;
